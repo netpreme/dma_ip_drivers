@@ -24,6 +24,8 @@
 #include "eqdma_cpm5_access/eqdma_cpm5_access.h"
 #include "qdma_reg_dump.h"
 
+#include <linux/bitfield.h>
+
 #ifdef ENABLE_WPP_TRACING
 #include "qdma_access_common.tmh"
 #endif
@@ -1246,8 +1248,8 @@ static int qdma_hw_error_intr_setup(void *dev_hndl, uint16_t func_id,
 	}
 
 	reg_val =
-		FIELD_SET(QDMA_GLBL_ERR_FUNC_MASK, func_id) |
-		FIELD_SET(QDMA_GLBL_ERR_VEC_MASK, err_intr_index);
+		FIELD_PREP(QDMA_GLBL_ERR_FUNC_MASK, func_id) |
+		FIELD_PREP(QDMA_GLBL_ERR_VEC_MASK, err_intr_index);
 
 	qdma_reg_write(dev_hndl, QDMA_OFFSET_GLBL_ERR_INT, reg_val);
 
@@ -1273,7 +1275,7 @@ static int qdma_hw_error_intr_rearm(void *dev_hndl)
 	}
 
 	reg_val = qdma_reg_read(dev_hndl, QDMA_OFFSET_GLBL_ERR_INT);
-	reg_val |= FIELD_SET(QDMA_GLBL_ERR_ARM_MASK, 1);
+	reg_val |= FIELD_PREP(QDMA_GLBL_ERR_ARM_MASK, 1);
 
 	qdma_reg_write(dev_hndl, QDMA_OFFSET_GLBL_ERR_INT, reg_val);
 

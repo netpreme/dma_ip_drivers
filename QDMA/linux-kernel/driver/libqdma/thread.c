@@ -17,7 +17,7 @@
  * the file called "COPYING".
  */
 
-#define pr_fmt(fmt)	KBUILD_MODNAME ":%s: " fmt, __func__
+#define pr_fmt(fmt) KBUILD_MODNAME ":%s: " fmt, __func__
 
 #include "thread.h"
 
@@ -38,8 +38,9 @@ int qdma_kthread_dump(struct qdma_kthread *thp, char *buf, int buflen,
 	len += snprintf(buf, buflen, "%s, cpu %u, work %u.\n",
 			thp->name, thp->cpu, thp->work_cnt);
 
-	if (detail)
-		;
+	if (detail) {
+		/* Future implementation for detailed dump can go here */
+	}
 
 	unlock_thread(thp);
 
@@ -191,4 +192,3 @@ int qdma_kthread_stop(struct qdma_kthread *thp)
 
 	return 0;
 }
-

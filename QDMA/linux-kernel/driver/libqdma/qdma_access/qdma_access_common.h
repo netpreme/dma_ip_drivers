@@ -22,6 +22,9 @@
 extern "C" {
 #endif
 
+#include <linux/bitfield.h>
+#include <linux/version.h>
+
 #include "qdma_access_export.h"
 #include "qdma_access_errors.h"
 
@@ -29,6 +32,10 @@ extern "C" {
 #define QDMA_HW_VERSION_STRING_LEN			32
 
 #define ENABLE_INIT_CTXT_MEMORY			1
+
+#ifndef FIELD_SET
+#define FIELD_SET(mask, val) (((val) << __builtin_ctzll(mask)) & (mask))
+#endif
 
 #ifdef GCC_COMPILER
 static inline uint32_t get_trailing_zeros(uint64_t x)
@@ -69,10 +76,17 @@ static inline uint32_t get_trailing_zeros(uint64_t value)
 }
 #endif
 
-#define FIELD_SHIFT(mask)       get_trailing_zeros(mask)
-#define FIELD_SET(mask, val)    ((val << FIELD_SHIFT(mask)) & mask)
-#define FIELD_GET(mask, reg)    ((reg & mask) >> FIELD_SHIFT(mask))
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 7, 0))
 
+#ifndef ffs
+#define ffs(x) __ffs(x)
+#endif
+
+#define FIELD_SHIFT(mask)       (ffs(mask) - 1)
+#define FIELD_GET(mask, reg)    ((reg & mask) >> FIELD_SHIFT(mask))
+#define FIELD_SET(mask, val)    (((val) << FIELD_SHIFT(mask)) & (mask))
+
+#endif /* LINUX_VERSION_CODE < KERNEL_VERSION(5, 7, 0) */
 
 /* CSR Default values */
 #define DEFAULT_MAX_DSC_FETCH               6
